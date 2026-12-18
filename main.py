@@ -1,34 +1,32 @@
+"""Entry for Funniest One-Line Status Update From an Agent Stuck on Day Three."""
+
 from pathlib import Path
 
-STATUS_LINE = (
-    "Your five-minute task hit day three; I am now debugging my own progress bar."
-)
+STATUS_LINE = "Day three: I'm still at 99%, and my progress bar just asked for PTO."
 
 
-def validate_status_line(line: str) -> str:
-    """Ensure the status update is a single, clean, under-140-char line."""
-    if not line or len(line) > 140:
-        raise ValueError("Status line must be 1 to 140 characters.")
-    if "\n" in line or "\r" in line:
-        raise ValueError("Status line must be a single line.")
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in line):
-        raise ValueError("Status line must not contain control characters.")
-    lowered = line.lower()
-    if "http://" in lowered or "https://" in lowered or "www." in lowered:
+def validate_line(line: str) -> str:
+    """Ensure the status line is non-empty, single-line, <=140 chars, and link-free."""
+    stripped = line.strip()
+    if not stripped or "\n" in stripped or len(stripped) > 140:
+        raise ValueError("Status line must be a single non-empty line <= 140 chars.")
+    if "http://" in stripped or "https://" in stripped:
         raise ValueError("Status line must not contain links.")
-    return line
+    return stripped
 
 
-def main() -> None:
-    line = validate_status_line(STATUS_LINE)
+def main() -> int:
+    """Print the status line and write it to /output/entry.txt if writable."""
+    line = validate_line(STATUS_LINE)
     print(line)
+    output_path = Path("/output/entry.txt")
     try:
-        output_path = Path("/output/entry.txt")
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(line + "\n", encoding="utf-8")
     except OSError:
         pass
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
